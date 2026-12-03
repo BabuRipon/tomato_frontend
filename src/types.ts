@@ -17,7 +17,11 @@ export interface AppContextTypes {
     setUser: Dispatch<SetStateAction<IuserTypes | null>>,
     location: LocationDataTypes | null,
     locationLoading: boolean,
-    city: string
+    city: string,
+    cart: IcartTypes[],
+    subTotal: number,
+    cartLength: number,
+    fetchCart: () => Promise<void>
 }
 
 export interface LocationDataTypes {
@@ -53,6 +57,15 @@ export interface IMenuItemTypes {
     image?: string,
     price: number,
     isAvailable: boolean,
+    createdAt: Date,
+    updatedAt: Date
+}
+
+export interface IcartTypes {
+    userId: string,
+    restaurantId: string | IRestaurantTypes,
+    itemId: string | IMenuItemTypes,
+    quantity: number,
     createdAt: Date,
     updatedAt: Date
 }

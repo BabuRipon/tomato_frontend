@@ -7,6 +7,7 @@ import { VscLoading } from 'react-icons/vsc';
 import axios from 'axios';
 import { config } from '../config/env.js';
 import toast from 'react-hot-toast';
+import { useApplicationData } from '../context/ApplicationDataContext.js';
 
 interface propsType {
   menuItems: IMenuItemTypes[],
@@ -15,7 +16,8 @@ interface propsType {
 }
 const MenuItems = ({menuItems, isSeller, onItemDeleted}: propsType) => {
   const [loadingItemId, setLoadingItemId] = useState<string|null>(null)
-  
+  const {fetchCart} = useApplicationData();
+
   const handleDelete = async (itemId: string) => {
     const confirm = window.confirm('Are you sure you want to delete item.')
     if(!confirm) return;
@@ -51,6 +53,29 @@ const MenuItems = ({menuItems, isSeller, onItemDeleted}: propsType) => {
       toast.error('failed to toggle visibility')
     }
   }
+
+  const addToCartHandler = async (restaurantId: string, itemId: string) => {
+    try{
+      setLoadingItemId(itemId);
+      const {data} = await axios.post(`${config.restaurantServiceUrl}/api/cart/add`,{
+        restaurantId,
+        itemId
+      },{
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('token')}`
+        }
+      })
+
+      toast.success(data.message);
+      await fetchCart();
+    }
+    catch(error){
+      toast.error('failed add to cart');
+    }
+    finally{
+      setLoadingItemId(null);
+    }
+  }
   return(
     <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'>
       {
@@ -78,7 +103,7 @@ const MenuItems = ({menuItems, isSeller, onItemDeleted}: propsType) => {
                 }
               </div>
               <div className='flex items-center justify-between'>
-                <p className='font-medium'>{`$${item.price}`}</p>
+                <p className='font-medium'>{`₹${item.price}`}</p>
                 {
                   isSeller && 
                   <div className='flex gap-2'>
@@ -104,11 +129,11 @@ const MenuItems = ({menuItems, isSeller, onItemDeleted}: propsType) => {
                   !isSeller && 
                   <button
                     disabled={!item.isAvailable || isLoading}
-                    className={`flex justify-center items-center rounded-lg p-2 ${
+                    className={`flex justify-center items-center cursor-pointer rounded-lg p-2 ${
                       !item.isAvailable || isLoading ? 'cursor-not-allowed text-gray-400':
                       'bg-red-400 hover: bg-red-50'
                     }`}
-                    onClick={()=>{}}
+                    onClick={()=>addToCartHandler(item.restaurantId, item._id)}
                   >
                     {
                       isLoading?

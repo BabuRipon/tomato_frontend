@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import axios from 'axios';
 import { config } from '../config/env.js';
-import { type AppContextTypes, type IuserTypes, type LocationDataTypes } from "../types.js";
+import { type AppContextTypes, type IcartTypes, type IuserTypes, type LocationDataTypes } from "../types.js";
 import { Toaster } from "react-hot-toast"
 
 export interface ChildrenPropsTypes {
@@ -38,9 +38,36 @@ export const AppContextProvider = ({children}:ChildrenPropsTypes) => {
         }
     }
 
+    const [cart, setCart] = useState<IcartTypes[]>([]);
+    const [subTotal, setSubtotal] = useState(0);
+    const [cartLength, setCartLength] = useState(0);
+
+    const fetchCart = async () => {
+        try{
+            const {data} = await axios.get(`${config.restaurantServiceUrl}/api/cart/all`,{
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            })
+
+            setCart(data.cart || []);
+            setSubtotal(data.subTotal);
+            setCartLength(data.cartLength);
+        }
+        catch(error){
+            console.log(error);
+        }
+    }
+
     useEffect(()=>{
         fetchUserProfile();
     },[])
+
+    useEffect(()=>{
+        if(user && user.role==='Customer'){
+            fetchCart();
+        }
+    },[user])
 
     useEffect(()=>{
         if(!window.navigator.geolocation) return alert('please allow location to continue.');
@@ -87,7 +114,11 @@ export const AppContextProvider = ({children}:ChildrenPropsTypes) => {
             city,
             setUser,
             setLoading,
-            setIsAuth
+            setIsAuth,
+            cart,
+            subTotal,
+            cartLength,
+            fetchCart
         }}>
             {children}
             <Toaster />

@@ -5,7 +5,7 @@ import { BiMapPin, BiSearch } from 'react-icons/bi'
 import { useApplicationData } from '../context/ApplicationDataContext'
 
 const Navbar = () => {
-    const {isAuth, city} = useApplicationData();
+    const {isAuth, city, cartLength} = useApplicationData();
     const [searchParams, setSearchParams] = useSearchParams();
     const [search, setSearch] = useState(searchParams.get('search') || "");
 
@@ -32,7 +32,7 @@ const Navbar = () => {
             <div className='flex justify-center items-center gap-4'>
                 <Link to='/cart' className='relative'>
                     <CgShoppingCart className='h-6 w-6 text-[#E23744]'/>
-                    <span className='absolute -top-2 -right-2 h-5 w-5 flex justify-center items-center rounded-full bg-[#E23744] text-sm text-semibold text-white'>0</span>
+                    <span className='absolute -top-2 -right-2 h-5 w-5 flex justify-center items-center rounded-full bg-[#E23744] text-sm text-semibold text-white'>{cartLength}</span>
                 </Link>
                 {
                     isAuth?
