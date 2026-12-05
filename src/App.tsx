@@ -11,7 +11,7 @@ import Restaurant from "./pages/Restaurant"
 import { useApplicationData } from "./context/ApplicationDataContext"
 import RestaurantPage from "./pages/RestaurantPage"
 import Cart from "./pages/Cart"
-import Address from "./pages/Address"
+import AddAddressPage from "./pages/Address"
 
 const App = () => {
   const { user } = useApplicationData();
@@ -30,7 +30,7 @@ const App = () => {
           <Route path='/select-role' element={<SelectRoleComponent />} />
           <Route path="/account" element={<Account />} />
           <Route path="/cart" element={<Cart />} />
-          <Route path="/address" element={<Address />} />
+          <Route path="/address" element={<AddAddressPage />} />
           {/* <Route path='*' element={<Navigate to='/' replace />} /> */}
         </Route>
         <Route element={<PublicRouteComponent />}>
