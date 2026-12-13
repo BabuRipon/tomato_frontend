@@ -12,6 +12,9 @@ import { useApplicationData } from "./context/ApplicationDataContext"
 import RestaurantPage from "./pages/RestaurantPage"
 import Cart from "./pages/Cart"
 import AddAddressPage from "./pages/Address"
+import CheckoutPage from "./pages/checkoutPage";
+import PaymentSuccess from "./pages/PaymentSuccess"
+import StripeSuccess from './pages/StripeSuccess';
 
 const App = () => {
   const { user } = useApplicationData();
@@ -31,7 +34,9 @@ const App = () => {
           <Route path="/account" element={<Account />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/address" element={<AddAddressPage />} />
-          {/* <Route path='*' element={<Navigate to='/' replace />} /> */}
+          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/paymentsuccess/:paymentId" element={<PaymentSuccess />} />
+          <Route path="/paymentsuccess-stripe" element={<StripeSuccess />} />
         </Route>
         <Route element={<PublicRouteComponent />}>
           <Route path="/login" element={<Login />} />

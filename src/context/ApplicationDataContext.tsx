@@ -77,7 +77,7 @@ export const AppContextProvider = ({children}:ChildrenPropsTypes) => {
             const { latitude, longitude } = position.coords;
             try{
                 const {data} = await axios.get(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`)
-                console.log('geoLocation: ',data);
+                // console.log('geoLocation: ',data);
                 setLocation({
                     latitude,
                     longitude,

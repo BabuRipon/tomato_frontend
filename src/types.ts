@@ -62,6 +62,7 @@ export interface IMenuItemTypes {
 }
 
 export interface IcartTypes {
+    _id: string,
     userId: string,
     restaurantId: string | IRestaurantTypes,
     itemId: string | IMenuItemTypes,
