@@ -6,12 +6,15 @@ import './index.css'
 import App from './App.tsx'
 import { AppContextProvider } from './context/ApplicationDataContext.tsx'
 import { config } from './config/env.js';
+import { SocketContextProvider } from "./context/SocketContext.tsx";
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <GoogleOAuthProvider clientId={config.googleClientId}>
       <AppContextProvider>
-        <App />
+        <SocketContextProvider>
+          <App />
+        </SocketContextProvider>
       </AppContextProvider>
     </GoogleOAuthProvider>
   </StrictMode>,

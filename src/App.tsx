@@ -15,6 +15,8 @@ import AddAddressPage from "./pages/Address"
 import CheckoutPage from "./pages/checkoutPage";
 import PaymentSuccess from "./pages/PaymentSuccess"
 import StripeSuccess from './pages/StripeSuccess';
+import Orders from "./pages/Orders"
+import OrderPage from "./pages/OrderPage"
 
 const App = () => {
   const { user } = useApplicationData();
@@ -37,6 +39,8 @@ const App = () => {
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/paymentsuccess/:paymentId" element={<PaymentSuccess />} />
           <Route path="/paymentsuccess-stripe" element={<StripeSuccess />} />
+          <Route path="/orders" element={<Orders />} />
+          <Route path="/order/:id" element={<OrderPage />} />
         </Route>
         <Route element={<PublicRouteComponent />}>
           <Route path="/login" element={<Login />} />
