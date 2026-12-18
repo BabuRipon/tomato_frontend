@@ -4,6 +4,8 @@ import axios from 'axios';
 import { config } from '../config/env';
 import toast from 'react-hot-toast';
 import { BiEdit, BiMapPin, BiSave } from 'react-icons/bi';
+import { useApplicationData } from '../context/ApplicationDataContext';
+import { FaLinesLeaning } from 'react-icons/fa6';
 
 interface PropsTypes {
     restaurant: IRestaurantTypes;
@@ -17,6 +19,7 @@ const RestaurantProfile = ({restaurant, isSeller, setRestaurant}: PropsTypes) =>
     const [isOpen, setIsOpen] = useState(restaurant.isOpen);
     const [editMode, setEditMode] = useState(false);
     const [loading, setLoading] = useState(false);
+    const {setIsAuth, setUser} = useApplicationData();
 
     const toggleOpenStatus = async () => {
         try{
@@ -64,6 +67,23 @@ const RestaurantProfile = ({restaurant, isSeller, setRestaurant}: PropsTypes) =>
         finally{
             setLoading(false);
         }
+    }
+
+    const logoutHandler = async () => {
+        await axios.put(`${config.restaurantServiceUrl}/api/restaurant/status`,
+        {
+            status: false,
+        },
+        {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`
+            }
+        });
+
+        localStorage.setItem('token','');
+        setUser(null);
+        setIsAuth(false);
+        toast.success('Logout succcessfully')
     }
 
     return (
@@ -129,6 +149,15 @@ const RestaurantProfile = ({restaurant, isSeller, setRestaurant}: PropsTypes) =>
                             }`}
                         >
                             {isOpen? 'Close Restaurant' : 'Open Restaurant'}
+                        </button>
+                    }
+                    {
+                        isSeller &&
+                        <button
+                            onClick={logoutHandler}
+                            className={`px-3 py-1.5 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700`}
+                        >
+                            Logout
                         </button>
                     }
                 </div>
