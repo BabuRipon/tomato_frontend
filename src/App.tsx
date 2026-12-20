@@ -16,13 +16,27 @@ import CheckoutPage from "./pages/checkoutPage";
 import PaymentSuccess from "./pages/PaymentSuccess"
 import StripeSuccess from './pages/StripeSuccess';
 import Orders from "./pages/Orders"
-import OrderPage from "./pages/OrderPage"
+import OrderPage from "./pages/OrderPage";
+import RiderDashboard from "./pages/RiderDashboard"
+
 
 const App = () => {
-  const { user } = useApplicationData();
+  const { user, loading } = useApplicationData();
+
+  if(loading){
+    return (
+      <div className="max-h-[60vh] flex justify-center py-6">
+        <p className="text-lg text-gray-500">Loading...</p>
+      </div>
+    )
+  }
 
   if(user?.role === 'Seller'){
     return <Restaurant />
+  }
+
+  if(user?.role==='Rider'){
+    return <RiderDashboard />
   }
 
   return (

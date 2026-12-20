@@ -3,5 +3,6 @@ export const config = {
     authServiceUrl: import.meta.env.VITE_AUTH_SERVICE_URL,
     restaurantServiceUrl: import.meta.env.VITE_RESTAURANT_SERVICE_URL,
     utilServiceUrl: import.meta.env.VITE_UTIL_SERVICE_URL,
-    realtimeServiceUrl: import.meta.env.VITE_REALTIME_SERVICE_URL
+    realtimeServiceUrl: import.meta.env.VITE_REALTIME_SERVICE_URL,
+    riderServiceUrl: import.meta.env.VITE_RIDER_SERVICE_URL,
 }

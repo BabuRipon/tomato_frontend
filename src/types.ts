@@ -113,3 +113,13 @@ export interface IOrderTypes {
     createdAt: Date,
     updatedAt: Date
 }
+
+export interface IRiderTypes {
+    _id: string,
+    picture: string,
+    phoneNumber: string,
+    aadharNumber: string,
+    drivingLicence: string,
+    isVerified: boolean,
+    isAvailable: boolean,
+}
