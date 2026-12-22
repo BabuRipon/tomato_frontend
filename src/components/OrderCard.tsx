@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { type IOrderTypes } from "../types"
 import { ORDER_ACTIONS } from "../utils/orderFlow";
 import axios from 'axios';
@@ -31,13 +31,15 @@ const colorOnStatus = (status: string) => {
 
 const OrderCard = ({order, onStatusUpdate}:PropsTypes) => {
     const [loading, setLoading] = useState(false);
+    const [retryVisible, setRetryVisible] = useState(false);
 
     const actions = ORDER_ACTIONS[order.status] || [];
 
     const updateStatus = async (status: string) => {
         try{
             setLoading(true);
-
+            setRetryVisible(false);
+            
             await axios.put(`${config.restaurantServiceUrl}/api/order/${order._id}`,{
                 status
             },{
@@ -57,6 +59,19 @@ const OrderCard = ({order, onStatusUpdate}:PropsTypes) => {
             setLoading(false);
         }
     }
+
+    useEffect(()=>{
+        if(order.status !== 'ready_for_ride'){
+            setRetryVisible(false);
+            return;
+        }
+
+        const timer = setTimeout(()=>{
+            setRetryVisible(true);
+        },10000)
+
+        return ()=>clearTimeout(timer);
+    },[order.status])
 
 
     return (
@@ -95,6 +110,18 @@ const OrderCard = ({order, onStatusUpdate}:PropsTypes) => {
                                 </button>
                             ))
                         }
+                    </div>
+                )
+            }
+            {
+                order.status==='ready_for_ride' && retryVisible && (
+                    <div className="pt-2">
+                        <button
+                            className="w-full rounded-lg border border-[#23744] py-2 text-xs font-semibold text-[#e23744] hover:bg-red-50 disabled:opacity-50"
+                            onClick={()=>updateStatus('ready_for_ride')}
+                        >
+                            Retry Ready For Ride
+                        </button>
                     </div>
                 )
             }

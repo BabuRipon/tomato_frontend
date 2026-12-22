@@ -52,9 +52,11 @@ const Orders = () => {
             fetchOrders(true);
         }
         socketRef.current.on('order:update',onOrderUpdate);
+        socketRef.current.on('order:rider_assigned', onOrderUpdate);
 
         return ()=>{
             socketRef.current?.off('order:update',onOrderUpdate)
+            socketRef.current?.off('order:rider_assigned', onOrderUpdate);
         }
     },[socketRef.current])
 

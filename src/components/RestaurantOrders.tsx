@@ -97,6 +97,21 @@ const RestaurantOrders = ({restaurantId}:{restaurantId:string}) => {
       }
     },[socketRef.current, audioUnlocked])
 
+    useEffect(()=>{
+      if(!socketRef.current) return;
+
+      const onUpdateOrder = () => {
+        fetchOrders();
+      }
+
+      socketRef.current.on('order:rider_assigned', onUpdateOrder);
+
+      return () => {
+        socketRef.current?.off('order:rider_assigned', onUpdateOrder);
+      }
+
+    },[socketRef.current])
+
     if(loading){
       return (
         <div className="text-gray-500">loading orders...</div>

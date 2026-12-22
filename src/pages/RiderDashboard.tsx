@@ -1,11 +1,14 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useApplicationData } from '../context/ApplicationDataContext'
 import { useSocketRef } from '../context/SocketContext';
-import type { IRiderTypes } from '../types';
+import type { IOrderTypes, IRiderTypes } from '../types';
 import axios from 'axios';
 import { config } from '../config/env';
 import toast from 'react-hot-toast';
 import { BiUpload } from 'react-icons/bi';
+import audio from '../assets/rider_order_recieve_audio.mp3'
+import RiderOrderRequest from '../components/RiderOrderRequest';
+import RiderCurrentOrder from '../components/RiderCurrentOrder';
 
 const RiderDashboard = () => {
     const {user} = useApplicationData();
@@ -14,6 +17,65 @@ const RiderDashboard = () => {
     const [profile, setProfile] = useState<IRiderTypes|null>(null);
     const [loading, setLoading] = useState(true);
     const [toggling, setToggling] = useState(false);
+    const [incomingOrders, setIncomingOrders] = useState<string[]>([]);
+    const [currentOrder, setCurrentOrder] = useState<IOrderTypes | null>(null);
+    const [audioReady, setAudioReady] = useState(false);
+     const [audioUnlocked, setAudioUnlocked] = useState(false);
+        
+    const audioRef = useRef<HTMLAudioElement | null>(null);
+
+    useEffect(()=>{
+        console.log("audio import value:", audio);
+        console.log("type of audio:", typeof audio);
+        const a = new Audio(audio)
+        a.oncanplaythrough = () => {
+            console.log("audio loaded complete");
+            setAudioReady(true);
+        }
+        a.onerror = () => {
+            console.log('failed to load audio.');
+        }
+        audioRef.current=a;
+        audioRef.current.load()
+        // audioRef.current.preload='auto';
+    },[])
+
+    const unlockAudio = async () => {
+        try{
+            if(!audioRef.current) return;
+            await audioRef.current.play();
+            audioRef.current.pause();
+            audioRef.current.currentTime=0;
+            setAudioUnlocked(true);
+            toast.success('Audio unlocked');
+        }
+        catch(error){
+            toast.error('Tap to unlock enable sound')
+        }
+    }
+
+    useEffect(()=>{
+        if(!socketRef.current) return;
+
+        const onOrderAvailable = ({orderId}:{orderId: string}) => {
+            setIncomingOrders(prev=>prev.includes(orderId) ? prev : [...prev, orderId])
+            
+            if(audioUnlocked && audioRef.current){
+                audioRef.current.currentTime=0;
+                audioRef.current.play().catch(()=>{});
+            }
+
+            setTimeout(()=>{
+                setIncomingOrders(prev=>prev.filter((id)=>id!==orderId))
+            },10000)
+        }
+
+        socketRef.current.on('order:available', onOrderAvailable)
+
+        return () => {
+            socketRef.current?.off('order:available', onOrderAvailable)
+        }
+    },[socketRef.current, audioUnlocked]);
 
     const fetchRiderProfile = async () => {
         try{
@@ -42,6 +104,26 @@ const RiderDashboard = () => {
             setLoading(false);
         }
     },[user])
+
+    const fetchCurrentOrder = async () => {
+        try{
+            const {data} = await axios.get(`${config.riderServiceUrl}/api/rider/order/current`,{
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            })
+
+            setCurrentOrder(data.order);
+        }
+        catch(error){
+            console.log('error on fetchingCurrentOrder:',error);
+            setCurrentOrder(null);
+        }
+    }
+
+    useEffect(()=>{
+        fetchCurrentOrder();
+    },[])
 
     const toggleAvailibility = async ()=>{
             if(!navigator.geolocation){
@@ -206,7 +288,7 @@ const RiderDashboard = () => {
                 <p>Please be within 500m radius of any restaurant (which we call a hotspot) before going online as a rider to receive orders.</p>
             </div>
             {
-                profile.isVerified && (
+                profile.isVerified && !currentOrder && (
                     <button
                         onClick={toggleAvailibility}
                         disabled={toggling}
@@ -221,6 +303,56 @@ const RiderDashboard = () => {
                 )
             }
         </div>
+
+        {!audioUnlocked && (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span className="text-2xl">🔔</span>
+            <div>
+              <p className="font-medium text-blue-900">Enable Sound Notification</p>
+              <p className="text-sm text-blue-700">Get notified when new order arrive</p>
+            </div>
+          </div>
+          <button
+            disabled={!audioReady}
+            onClick={unlockAudio}
+            className={
+              `bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition
+              ${!audioReady?'opacity-50 cursor-not-allowed':'cursor-pointer'}
+              `
+            }
+          >
+            Enable Sound
+          </button>
+        </div>
+      )}
+
+      {
+        profile.isAvailable && incomingOrders.length > 0 && (
+            <div className='mx-auto max-w-md px-4 space-y-3'>
+                <h3 className='font-semibold text-gray-700'>Incoming Orders</h3>
+                {
+                    incomingOrders.map((orderId)=>(
+                        <RiderOrderRequest 
+                            key={orderId}
+                            orderId={orderId}
+                            onAccepted={()=>{
+                                fetchRiderProfile();
+                                fetchCurrentOrder();
+                            }}
+                        />
+                    ))
+                }
+            </div>
+        )
+      }
+      {
+        currentOrder && (
+            <div className='mx-auto max-w-md p-4 space-y-4'>
+                <RiderCurrentOrder order={currentOrder} onStatusUpdate={fetchCurrentOrder} />
+            </div>
+        )
+      }
     </div>
   )
 }
