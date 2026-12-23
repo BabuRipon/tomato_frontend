@@ -18,6 +18,7 @@ import StripeSuccess from './pages/StripeSuccess';
 import Orders from "./pages/Orders"
 import OrderPage from "./pages/OrderPage";
 import RiderDashboard from "./pages/RiderDashboard"
+import AdminPage from "./pages/AdminPage"
 
 
 const App = () => {
@@ -37,6 +38,10 @@ const App = () => {
 
   if(user?.role==='Rider'){
     return <RiderDashboard />
+  }
+
+  if(user?.role==='Admin'){
+    return <AdminPage />
   }
 
   return (

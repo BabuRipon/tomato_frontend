@@ -5,4 +5,6 @@ export const config = {
     utilServiceUrl: import.meta.env.VITE_UTIL_SERVICE_URL,
     realtimeServiceUrl: import.meta.env.VITE_REALTIME_SERVICE_URL,
     riderServiceUrl: import.meta.env.VITE_RIDER_SERVICE_URL,
+    adminServiceUrl: import.meta.env.VITE_ADMIN_SERVICE_URL,
+    
 }
