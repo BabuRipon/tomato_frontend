@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 import type { IOrderTypes } from "../types";
 import { config } from "../config/env";
 import axios from 'axios';
+import UserOrderMap from "../components/UserOrderMap";
 
 const OrderPage = () => {
     const {id} = useParams();
     const {socketRef} = useSocketRef();
     const [order, setOrder] = useState<IOrderTypes | null>(null);
     const [loading, setLoading] = useState(true);
+    const [riderLocation, setRiderLocation] = useState<[number, number]|null>(null)
 
     const fetchOrder = async () => {
         try{
@@ -46,6 +48,30 @@ const OrderPage = () => {
         return ()=>{
             socketRef.current?.off('order:update', onOrderUpdate);
             socketRef.current?.off('order:rider_assigned', onOrderUpdate);
+        }
+    },[socketRef.current])
+
+    useEffect(()=>{
+        if(!socketRef.current || !id) return;
+        socketRef.current.emit('join',`user:${id}`);
+
+        return ()=>{
+            socketRef.current?.emit('leave',`user:${id}`);
+        }
+    },[socketRef.current, id])
+
+    useEffect(()=>{
+        if(!socketRef.current) return;
+
+        const onRiderLocation = ({latitude, longitude}:any)=>{
+            console.log(`rider location latitude:${latitude} longitude:${longitude}`);
+            setRiderLocation([latitude, longitude]);
+        }
+
+        socketRef.current.on('rider:location', onRiderLocation);
+
+        return ()=>{
+            socketRef.current?.off('rider:location', onRiderLocation);
         }
     },[socketRef.current])
 
@@ -110,6 +136,21 @@ const OrderPage = () => {
             <p className="text-xs text-gray-500">payment Method: {order.paymentMethod}</p>
             <p className="text-xs text-gray-500">payment Status: {order.paymentStatus}</p>
         </div>
+        {
+            ((order.status==='rider_assigned' || order.status==='picked_up') && riderLocation )?
+            (
+                <UserOrderMap
+                    riderLocation = {riderLocation}
+                    deliveryLocation = {[
+                        order.deliveryAddress.latitude!,
+                        order.deliveryAddress.longitude!
+                    ]}
+                />
+            ) : 
+            (<div>
+                waiting for rider location
+            </div>)
+        }
     </div>
   )
 }
