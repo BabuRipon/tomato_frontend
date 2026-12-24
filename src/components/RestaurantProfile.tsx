@@ -5,7 +5,6 @@ import { config } from '../config/env';
 import toast from 'react-hot-toast';
 import { BiEdit, BiMapPin, BiSave } from 'react-icons/bi';
 import { useApplicationData } from '../context/ApplicationDataContext';
-import { FaLinesLeaning } from 'react-icons/fa6';
 
 interface PropsTypes {
     restaurant: IRestaurantTypes;

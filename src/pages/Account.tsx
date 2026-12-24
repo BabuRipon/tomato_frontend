@@ -1,4 +1,3 @@
-import React from 'react'
 import { useApplicationData } from '../context/ApplicationDataContext'
 import {toast} from 'react-hot-toast';
 import { BiLogOut, BiMapPin, BiPackage } from 'react-icons/bi';

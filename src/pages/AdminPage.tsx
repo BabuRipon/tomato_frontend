@@ -39,6 +39,12 @@ const AdminPage = () => {
         fetchData();
     },[])
 
+    if(loading){
+        return <div className='max-h-[60vh mx-auto text-center px-4 py-6'>
+            <p className='text-sm text-gray-500'>pending restaurans and riders are fetching...</p>
+        </div>
+    }
+
   return (
     <div className='mx-auto max-w-4xl px-4 py-6 space-y-6'>
         <h2 className='text-2xl text-gray-600 font-bold'>Admin</h2>

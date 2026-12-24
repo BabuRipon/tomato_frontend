@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { useApplicationData } from '../context/ApplicationDataContext';
 import {config} from '../config/env.js';
 import axios from 'axios';

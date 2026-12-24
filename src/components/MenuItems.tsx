@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import {type IMenuItemTypes } from '../types.js';
 import { BsCartPlus, BsEye } from 'react-icons/bs';
 import { FiEyeOff } from 'react-icons/fi';

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { IMenuItemTypes, IRestaurantTypes } from '../types';
 import { useParams } from 'react-router-dom';
 import { config } from '../config/env';
@@ -38,7 +38,6 @@ const RestaurantPage = () => {
             Authorization: `Bearer ${localStorage.getItem('token')}`
           }
         });
-        // console.log(data);
         setMenuItems(data);
       }
       catch(err){

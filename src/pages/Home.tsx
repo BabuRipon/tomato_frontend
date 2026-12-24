@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react'
+import {useState, useEffect} from 'react'
 import { useApplicationData } from '../context/ApplicationDataContext'
 import { useSearchParams } from 'react-router-dom';
 import type { IRestaurantTypes } from '../types';

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 import type { IRestaurantTypes, IMenuItemTypes } from '../types';
 import { config } from '../config/env'; 
@@ -7,13 +7,11 @@ import RestaurantProfile from '../components/RestaurantProfile';
 import MenuItems from '../components/MenuItems';
 import AddMenuItem from '../components/AddMenuItem';
 import RestaurantOrders from '../components/RestaurantOrders';
-import { useApplicationData } from '../context/ApplicationDataContext';
 
 const Restaurant = () => {
     const [restaurant, setRestaurant] = useState<IRestaurantTypes | null>(null);
     const [loading, setLoading] = useState(true);
     const [menuItems, setMenuItems] = useState<IMenuItemTypes[]>([]);
-    const {user} = useApplicationData();
     
     const tabs = [
       {key: 'menu', label: 'Menu'},

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { useApplicationData } from '../context/ApplicationDataContext';
 import { BiMapPin, BiUpload } from 'react-icons/bi';
 import { config } from '../config/env';

@@ -1,4 +1,3 @@
-import React from 'react'
 import { useNavigate } from 'react-router-dom';
 
 interface propsType {
@@ -6,10 +5,9 @@ interface propsType {
     id: string;
     image: string;
     isOpen: boolean;
-    key: string,
     distance: number | string
 }
-const RestaurantCard = ({id, name, image, key, isOpen, distance}:propsType) => {
+const RestaurantCard = ({id, name, image, isOpen, distance}:propsType) => {
     const navigate = useNavigate();
 
     return (

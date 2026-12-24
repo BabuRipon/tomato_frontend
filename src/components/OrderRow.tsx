@@ -1,4 +1,3 @@
-import React from 'react'
 import type { IOrderTypes } from '../types'
 
 interface PropsTypes {
